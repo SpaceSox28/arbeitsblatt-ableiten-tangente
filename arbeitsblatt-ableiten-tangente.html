@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ableiten üben und Tangenten aufstellen</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2540;--mu:#5b6482;--bd:#d6dcee;--ind:#2b3a67;--yel:#fff4cc;--yb:#e0a100;--in:#eef2fb;--ok:#1e8e5a;--bad:#d13b3b;--bt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11162a;--card:#1b2240;--tx:#e8ecf8;--mu:#a2abc9;--bd:#2f3a63;--ind:#aebbea;--yel:#3a3317;--in:#252e55;--bt:#11162a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11162a;--card:#1b2240;--tx:#e8ecf8;--mu:#a2abc9;--bd:#2f3a63;--ind:#aebbea;--yel:#3a3317;--in:#252e55;--bt:#11162a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:12px 14px 60px}
+.hero{background:var(--ind);color:var(--bt);border-radius:14px;padding:22px;margin:10px 0}.hero h1{font:800 clamp(26px,5.5vw,38px)/1.1 Georgia,serif;margin:0 0 6px}.hero p{margin:0;opacity:.85}
+.bulb{background:var(--yel);border-left:6px solid var(--yb);border-radius:8px;padding:10px 14px;margin:12px 0}.bulb>b{display:block;color:#8a5a00}:root[data-theme="dark"] .bulb>b{color:#f2c94c}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bulb>b{color:#f2c94c}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding:6px 0}
+.tabs button{flex:1 1 200px;font:inherit;font-weight:700;padding:11px 12px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}.tabs button[aria-selected=true]{background:var(--ind);color:var(--bt);border-color:var(--ind)}.tabs small{display:block;font-weight:500;opacity:.8}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yb)}
+.pn{display:none}.pn.on{display:block}h2{color:var(--ind);margin:22px 0 4px}h3{color:var(--ind);margin:20px 0 6px;border-bottom:2px solid var(--yb);padding-bottom:3px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th{background:var(--ind);color:var(--bt);padding:6px 10px;font-size:14px}td{border:1px solid var(--bd);padding:6px 10px}
+math{font-size:1.18em}.big math{font-size:1.4em}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}.cd.okc{border-color:var(--ok)}.cd .q{font-weight:600}
+.f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.f>span.l{min-width:0}
+.in{font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:6px;padding:4px 8px;width:min(260px,100%)}.in.ok{border-color:var(--ok);background:rgba(30,142,90,.13)}.in.bad{border-color:var(--bad);background:rgba(209,59,59,.11)}
+.pv{min-height:1.6em;color:var(--mu);font-size:.9em}.pv:before{content:"Vorschau: ";font-size:.8em}.pv:empty:before{content:""}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:7px 14px;background:var(--ind);color:var(--bt);cursor:pointer}.bar button.s{background:none;color:var(--ind);text-decoration:underline;padding:4px 2px}
+.msg.g{color:var(--ok);font-weight:700}.msg.r{color:var(--bad)}.sol,.tip{background:var(--in);border-radius:8px;padding:8px 12px;margin-top:8px}
+.plot{width:100%;max-width:540px;background:var(--card);border:1px solid var(--bd);border-radius:8px;display:block;margin:8px auto}.gr{stroke:var(--bd)}.ax{stroke:var(--tx);stroke-width:1.5}.tk{font-size:9px;fill:var(--mu);text-anchor:middle}path{fill:none;stroke:#2f6db5;stroke-width:2.6}.tn{stroke:#d13b3b;stroke-width:2.2}.pt{fill:#d13b3b}
+input[type=range]{width:100%;accent-color:#e2762b}.ro{text-align:center;font-weight:600;min-height:26px}
+.sc{font-weight:700;margin:14px 0}.gl{color:var(--mu);font-size:.9em;margin:18px 0 0}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),de=n=>n.toFixed(2).replace('.',',');
+/* ---------- Formelsatz: Eingabe -> Syntaxbaum -> MathML / Zahlenwert ---------- */
+function tok(s){s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/,/g,'.').replace(/√/g,'sqrt').replace(/′/g,"'");const r=[],re=/(\d*\.?\d+)|(sqrt|wurzel)|([a-zA-Z]'*)|([+\-*\/^()=])/y;let m;while(re.lastIndex<s.length){m=re.exec(s);if(!m)throw 0;r.push(m[1]?['n',m[1]]:m[2]?['f']:m[3]?['i',m[3]]:['o',m[4]])}return r}
+function parse(s){const T=tok(s);let i=0;const O=v=>T[i]&&T[i][0]=='o'&&T[i][1]==v,E=()=>{throw 0};
+const rel=()=>{const a=[ex()];while(O('=')){i++;a.push(ex())}return a.length>1?{t:'rel',a}:a[0]},
+ex=()=>{let a=tm();while(O('+')||O('-')){const o=T[i++][1];a={t:o=='+'?'add':'sub',a,b:tm()}}return a},
+tm=()=>{let a=un();for(;;){if(O('*')){i++;a={t:'mul',a,b:un()}}else if(O('/')){i++;a={t:'div',a,b:un()}}else if(T[i]&&(T[i][0]=='i'||T[i][0]=='f'||O('(')))a={t:'mul',a,b:pw()};else return a}},
+un=()=>{if(O('-')){i++;return{t:'neg',a:un()}}if(O('+')){i++;return un()}return pw()},
+pw=()=>{const b=at();if(O('^')){i++;return{t:'pow',a:b,b:xp()}}return b},
+xp=()=>{if(O('-')){i++;return{t:'neg',a:xp()}}return pw()},
+cl=()=>{if(!O(')'))E();i++},
+at=()=>{const k=T[i++];if(!k)E();if(k[0]=='n')return{t:'num',v:+k[1],s:k[1]};if(k[0]=='f'){if(!O('('))E();i++;const a=ex();cl();return{t:'sqrt',a}}
+if(k[0]=='i'){if(/^[fguvh]/.test(k[1])&&O('(')){i++;const a=ex();cl();return{t:'app',n:k[1],a}}return{t:'id',n:k[1]}}if(k[1]=='('){const a=rel();cl();return{t:'par',a}}E()};
+const r=rel();if(i<T.length)E();return r}
+function ev(n,x){const e=a=>ev(a,x);switch(n.t){case'num':return n.v;case'id':return n.n=='x'?x:NaN;case'par':return e(n.a);case'neg':return-e(n.a);case'add':return e(n.a)+e(n.b);case'sub':return e(n.a)-e(n.b);case'mul':return e(n.a)*e(n.b);case'div':return e(n.a)/e(n.b);case'pow':return Math.pow(e(n.a),e(n.b));case'sqrt':return Math.sqrt(e(n.a));default:return NaN}}
+const sp=n=>n.t=='par'?sp(n.a):n,id=n=>{const b=n.replace(/'/g,'');return/'/.test(n)?`<msup><mi>${b}</mi><mo>′</mo></msup>`:`<mi>${b}</mi>`};
+function R(n){const r=a=>R(a);switch(n.t){case'num':return`<mn>${n.s.replace('.',',')}</mn>`;case'id':return id(n.n);case'app':return id(n.n)+`<mo>(</mo>${r(n.a)}<mo>)</mo>`;case'par':return`<mo>(</mo>${r(n.a)}<mo>)</mo>`;case'neg':return`<mo>−</mo>${r(n.a)}`;case'add':return r(n.a)+`<mo>+</mo>`+r(n.b);case'sub':return r(n.a)+`<mo>−</mo>`+r(n.b);case'rel':return n.a.map(r).join('<mo>=</mo>');
+case'mul':return r(n.a)+(sp(n.b).t=='num'||n.b.t=='neg'?'<mo>·</mo>':'')+r(n.b);case'div':return`<mfrac><mrow>${r(sp(n.a))}</mrow><mrow>${r(sp(n.b))}</mrow></mfrac>`;case'pow':return`<msup><mrow>${r(n.a)}</mrow><mrow>${r(sp(n.b))}</mrow></msup>`;case'sqrt':return`<msqrt>${r(sp(n.a))}</msqrt>`}}
+const M=s=>{try{return`<math>${R(parse(s))}</math>`}catch(e){return s}},T=s=>s.replace(/\{\{(.+?)\}\}/g,(m,a)=>M(a));
+/* ---------- Selbstkontrolle ---------- */
+const XS=[.6,1.7,2.9,4.3,.35];
+function same(v,a){try{let p=parse(v),q=parse(a);const l=n=>n.t=='rel'?n.a[n.a.length-1]:n;p=l(p);q=l(q);const tl=a[0]=='~'?.01:1e-6;return XS.every(x=>{const u=ev(p,x),w=ev(q,x);return isFinite(u)&&isFinite(w)&&Math.abs(u-w)<=tl*(1+Math.abs(w))})}catch(e){return false}}
+let done=new Set;try{done=new Set(JSON.parse(localStorage.getItem('lp2')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lp2',JSON.stringify([...done]))}catch(e){}};
+function prog(){document.querySelectorAll('.tabs button').forEach(b=>{const p=b.dataset.t,n=document.querySelectorAll('#'+p+' .cd').length,d=[...done].filter(k=>k[0]==p[0]&&document.getElementById(k)).length;b.querySelector('small').textContent=d+' von '+n+' gelöst'})}
+const PL={};
+function chk(b){const c=b.closest('.cd');let n=0,t=0;c.querySelectorAll('[data-a]').forEach(e=>{t++;const v=e.value.trim(),o=v&&same(v.replace(/^~/,''),e.dataset.a);e.classList.toggle('ok',!!o);e.classList.toggle('bad',!o&&!!v);n+=o?1:0});
+const m=c.querySelector('.msg'),ok=n==t;m.textContent=ok?'✓ Richtig!':n+' von '+t+' Feldern richtig – prüfe noch einmal (Tipp nutzen?).';m.className='msg '+(ok?'g':'r');c.classList.toggle('okc',ok);if(ok){done.add(c.id);save()}
+if(c.dataset.pl){const l=[...c.querySelectorAll('[data-a]')].pop(),q=l.classList.contains('ok');const g=$('#'+c.dataset.pl+'t');if(q&&g){const P=PL[c.dataset.pl],f=x=>ev(l2(parse(l.value)),x),{sx,sy}=mk(P.vx,P.vy),a=P.vx[0],z=P.vx[1];g.innerHTML=`<line x1="${sx(a)}" y1="${sy(f(a))}" x2="${sx(z)}" y2="${sy(f(z))}" class="tn"/><circle cx="${sx(P.u)}" cy="${sy(f(P.u))}" r="5" class="pt"/>`}}prog();sc()}
+const l2=n=>n.t=='rel'?n.a[n.a.length-1]:n;
+function sc(){const e=$('#sc');if(e){const n=document.querySelectorAll('#c .cd').length,d=[...done].filter(k=>k[0]=='c').length;e.textContent=d+' von '+n+' Check-out-Aufgaben gelöst'+(d==n?' – Experten-Niveau! 🏅':'')}}
+const tgl=(b,s)=>{const e=b.closest('.cd').querySelector(s);e.hidden=!e.hidden};
+let k=0;
+function card(p,q,fs,tip,sol,pl){const id=p+(++k);return`<div class="cd" id="${id}"${pl?` data-pl="${pl}"`:''}><div class="q">${T(q)}</div>${fs.map(([l,a])=>`<div class="f"><span class="l">${T(l)}</span><input class="in" data-a="${a}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort"></div><div class="pv"></div>`).join('')}<div class="bar"><button onclick="chk(this)">Prüfen</button>${tip?`<button class="s" onclick="tgl(this,'.tip')">Tipp</button>`:''}<button class="s" onclick="tgl(this,'.sol')">Lösung</button><span class="msg"></span></div>${tip?`<div class="tip" hidden>💡 ${T(tip)}</div>`:''}<div class="sol" hidden>${T(sol)}</div></div>`}
+/* ---------- Grafik ---------- */
+const mk=(vx,vy)=>({sx:x=>(x-vx[0])/(vx[1]-vx[0])*360,sy:y=>240-(y-vy[0])/(vy[1]-vy[0])*240});
+function plot(id,vx,vy,fs,u){const {sx,sy}=mk(vx,vy),f=x=>ev(parse(fs),x),st=Math.max(1,Math.round((vy[1]-vy[0])/6));PL[id]={vx,vy,u};let s=`<svg id="${id}" viewBox="0 0 360 240" class="plot" role="img" aria-label="Schaubild">`;
+for(let x=Math.ceil(vx[0]);x<=vx[1];x++)s+=`<line x1="${sx(x)}" x2="${sx(x)}" y2="240" class="${x?'gr':'ax'}"/>`+(x?`<text x="${sx(x)}" y="${sy(0)+11}" class="tk">${x}</text>`:'');
+for(let y=Math.ceil(vy[0]);y<=vy[1];y++)s+=`<line y1="${sy(y)}" y2="${sy(y)}" x2="360" class="${y?'gr':'ax'}"/>`+(y&&y%st==0?`<text x="${sx(0)-4}" y="${sy(y)+3}" class="tk" style="text-anchor:end">${y}</text>`:'');
+let d='',p=0;for(let i=0;i<=300;i++){const x=vx[0]+(vx[1]-vx[0])*i/300,y=f(x);if(!(y>=vy[0]&&y<=vy[1])){p=0;continue}d+=(p?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1);p=1}return s+`<path d="${d}"/><g id="${id}g"></g><g id="${id}t"></g></svg>`}
+function tg(id,fs,ds){const P=PL[id],{sx,sy}=mk(P.vx,P.vy),f=x=>ev(parse(fs),x),df=x=>ev(parse(ds),x),sl=$('#'+id+'s'),r=$('#'+id+'r'),g=$('#'+id+'g');
+sl.oninput=()=>{const x=+sl.value,y=f(x),m=df(x),a=x-2,b=x+2;g.innerHTML=`<line x1="${sx(a)}" y1="${sy(y+m*(a-x))}" x2="${sx(b)}" y2="${sy(y+m*(b-x))}" class="tn" opacity=".55"/><circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" class="pt"/>`;r.textContent='x = '+de(x)+' · f(x) = '+de(y)+' · Steigung der Tangente = '+de(m)};sl.oninput()}
+/* ---------- Inhalt ---------- */
+const TT=[['x^5','5x^4'],['3x^4-2x^2+5','12x^3-4x'],['-x^3+6x^2-x','-3x^2+12x-1'],['1/2*x^4+2x','2x^3+2'],['5x^3-x^2+4x-8','15x^2-2x+4'],['x^2(x-4)','3x^2-8x','Multipliziere zuerst aus: x^2(x-4)=x^3-4x^2.'],
+['1/x','-1/x^2','Schreibe 1/x als x^-1.'],['3/x','-3/x^2'],['2x+1/x','2-1/x^2'],['4/x^2','-8/x^3','4/x^2=4x^-2'],['1/(2x)','-1/(2x^2)','1/(2x)=1/2·x^-1'],['x^2-5/x^3','2x+15/x^4'],
+['sqrt(x)','1/(2sqrt(x))','sqrt(x)=x^(1/2); abgeleitet: 1/2·x^(-1/2)'],['4sqrt(x)','2/sqrt(x)'],['x^2+sqrt(x)','2x+1/(2sqrt(x))'],['6sqrt(x)-x','3/sqrt(x)-1'],['1/sqrt(x)','-1/(2x*sqrt(x))','1/sqrt(x)=x^(-1/2); x^(-3/2)=1/(x·sqrt(x))'],
+['2/x+sqrt(x)-3x^2','-2/x^2+1/(2sqrt(x))-6x'],['x^3-1/x+sqrt(x)','3x^2+1/x^2+1/(2sqrt(x))'],['5/x^2-3sqrt(x)+x','-10/x^3-3/(2sqrt(x))+1']];
+const G=['Ganzrationale Funktionen','Funktionen mit 1/x','Funktionen mit Wurzel','Queerbeet gemischt'],GI=[0,6,12,17];
+const SS=[['x^2+1/x',1,'1'],['sqrt(x)+x',4,'5/4'],['3/x-x^3',1,'-6']];
+let a='';TT.forEach((t,i)=>{const g=GI.indexOf(i);if(g>=0)a+=`<h3>${G[g]}</h3>`;a+=card('a',`${i+1}) {{f(x)=${t[0]}}}`,[ ["{{f'(x)=}}",t[1]] ],t[2]||'',`{{f'(x)=${t[1]}}}`)});
+a+='<h3>Steigung an einer Stelle</h3>'+SS.map((t,i)=>card('a',`${TT.length+i+1}) Bestimme die Steigung von {{f(x)=${t[0]}}} an der Stelle {{x=${t[1]}}}.`,[[`{{f'(${t[1]})=}}`,t[2]]],'Erst f′(x) bestimmen, dann einsetzen.',`Wert: {{${t[2]}}}`)).join('');
+const tn=(p,f,df,u,m,fu,b,y,vx,vy,ex,steps)=>{const pl=p+'p'+(++k);if(ex)window.EXP=[pl,f,df];return`<div class="cd" style="border:0;padding:0">${plot(pl,vx,vy,f,u)}${ex?`<input type="range" id="${pl}s" min="${vx[0]+.5}" max="${vx[1]-.5}" step=".25" value="${u-1}" aria-label="Berührstelle"><div class="ro" id="${pl}r"></div>`:''}</div>`+card(p,`Bestimme die Gleichung der Tangente an {{f(x)=${f}}} im Punkt {{P}} bei {{x=${u}}}.`,[[`${steps?'1) ':''}{{f'(x)=}}`,df],...(steps?[[`2) Steigung {{m=f'(${u})=}}`,m],[`3) Berührpunkt: {{f(${u})=}}`,fu],[`4) {{y=m·x+b}} mit P einsetzen, {{b=}}`,b]]:[]),[`${steps?'5) ':''}Tangente {{y=}}`,y]],steps?'Setze P(u|f(u)) in y=m·x+b ein und löse nach b auf.':'',`{{f'(x)=${df}}}, {{m=${m}}}, {{f(${u})=${fu}}}${steps?`, {{b=${b}}}`:''} ⇒ {{y=${y}}}`,pl)};
+const t2=`<h2>Tangente aufstellen – Schritt für Schritt</h2>${`<div class="bulb"><b>💡 Merke</b>${T(`Die Tangente an {{f}} im Punkt {{P(u|f(u))}} ist eine Gerade {{y=m·x+b}} mit der Steigung {{m=f'(u)}}. Den Wert {{b}} erhältst du, indem du {{P}} einsetzt – oder direkt mit {{y=f'(u)·(x-u)+f(u)}}.`.replace('P(u|f(u))','P'))}</div>`}
+<h3>Aufgabe 1 – mit Schaubild zum Entdecken</h3><p>Schiebe den Punkt und beobachte die Tangente. Berechne dann die Tangente im Punkt bei x = 3 – sobald alles stimmt, wird sie ins Schaubild gezeichnet.</p>`
++tn('t','x^2-4x+5',"2x-4",3,'2','2','-4','2x-4',[-1,6],[-2,10],1,1)
++'<h3>Aufgabe 2 – mit Wurzel</h3>'+tn('t','sqrt(x)','1/(2sqrt(x))',4,'1/4','2','1','1/4*x+1',[0,9],[-1,4],0,1)
++'<h3>Aufgabe 3 – mit Bruch</h3>'+tn('t','1/x','-1/x^2',2,'-1/4','1/2','1','-1/4*x+1',[-1,6],[-1,3],0,1)
++'<h3>Aufgabe 4 – weiterführend</h3>'+card('t',"Bei {{f(x)=x^2-4x+5}} hat die Tangente die Steigung {{-2}}. An welcher Stelle berührt sie den Graphen, und wie lautet ihre Gleichung?",[['Stelle {{x=}}','1'],['Berührpunkt {{f(x)=}}','2'],['Tangente {{y=}}','-2x+4']],"Löse {{f'(x)=-2}}.","{{f'(x)=2x-4=-2}} ⇒ {{x=1}}; {{f(1)=2}}; {{y=-2x+4}}")
++'<h3>Aufgabe 5 – weiterführend</h3>'+card('t',"Die Tangente an {{f(x)=1/x}} bei {{x=2}} hat die Gleichung {{y=-1/4*x+1}}. Wo schneidet sie die x-Achse?",[['{{x=}}','4']],"Setze {{y=0}}.","{{-1/4*x+1=0}} ⇒ {{x=4}}");
+const PR=[['x^2(x+3)','3x^2+6x',"{{u=x^2, v=x+3}}: {{f'(x)=2x(x+3)+x^2*1}}"],['(x^2+1)(x-2)','3x^2-4x+1',"{{f'(x)=2x(x-2)+(x^2+1)*1}}"],['(3x-1)(x^2+4x)','9x^2+22x-4',"{{f'(x)=3(x^2+4x)+(3x-1)(2x+4)}}"],['x^3sqrt(x)','7/2*x^2*sqrt(x)',"{{f'(x)=3x^2sqrt(x)+x^3/(2sqrt(x))}}"],['(x+1/x)(x-1)','2x-1+1/x^2',"{{f'(x)=(1-1/x^2)(x-1)+(x+1/x)*1}}"],['sqrt(x)(x^2-3x)','5/2*x*sqrt(x)-9/2*sqrt(x)',"{{f'(x)=1/(2sqrt(x))(x^2-3x)+sqrt(x)(2x-3)}}"],['(2x-1)(x^2+x+1)','6x^2+2x+1',"{{f'(x)=2(x^2+x+1)+(2x-1)(2x+1)}}"],['x^2(3x-1/x)','9x^2-1',"{{f'(x)=2x(3x-1/x)+x^2(3+1/x^2)}}"]];
+const c=`<div class="bulb"><b>💡 Produktregel</b>${T("Für {{f(x)=u(x)·v(x)}} gilt {{f'(x)=u'(x)·v(x)+u(x)·v'(x)}}. Die Summenregel kennst du: {{f(x)=u(x)+v(x)}} ⇒ {{f'(x)=u'(x)+v'(x)}}. Du darfst das Ergebnis vereinfachen oder so lassen.")}</div><h3>Schwierige Ableitungen</h3>`+PR.map((t,i)=>card('c',`${i+1}) {{f(x)=${t[0]}}}`,[ ["{{f'(x)=}}",t[1]] ],'Wähle {{u}} und {{v}} und rechne {{u\'·v+u·v\'}}.',t[2]+` = {{${t[1]}}}`)).join('')
++'<h3>Anwendung Tangente</h3>'+tn('c','x^2(x-2)','3x^2-4x',1,'-1','-1','','-x',[-1,3],[-3,4],0,0).replace('Setze P','Setze P')
++tn('c','(x+1)sqrt(x)','sqrt(x)+(x+1)/(2sqrt(x))',4,'13/4','10','','13/4*x-3',[0,9],[-4,20],0,0)+'<p class="sc" id="sc"></p>';
+const tips=[['x^2','x²'],['x^-3  oder  x^(-3)','x hoch −3'],['x^(1/2)','x hoch ½'],['1/x','Bruch 1 über x'],['3/x^2','3 über x²'],['(x+1)/(2x)','Bruch mit Klammern'],['sqrt(x)','Wurzel aus x'],['2sqrt(x)','2 mal Wurzel'],['1/2*x^4','½ mal x⁴'],['x^2(x-4)','Produkt']];
+$('#app').innerHTML=`<div class="hero"><h1>Ableiten üben und Tangenten aufstellen</h1><p>Arbeitsblatt Klasse 10 · mit Selbstkontrolle</p></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="a" aria-selected="true">Übung Ableitungsregeln<small></small></button><button role="tab" data-t="t" aria-selected="false">Tangentengleichung aufstellen<small></small></button><button role="tab" data-t="c" aria-selected="false">Check-out<small></small></button></div>
+<div class="bulb"><b>💡 Gliederung und Eintipp-Hilfe</b><ul><li><b>Übung Ableitungsregeln:</b> 23 Aufgaben mit ganzrationalen Funktionen, 1/x und Wurzeln.</li><li><b>Tangentengleichung aufstellen:</b> angeleitete Aufgaben mit Schaubild und zwei weiterführende Aufgaben.</li><li><b>Check-out:</b> schwierige Ableitungen mit Summen- und Produktregel plus Tangente.</li></ul>
+<p><b>So tippst du ein:</b> Potenzen mit <b>^</b>, Brüche mit <b>/</b>, Wurzeln mit <b>sqrt( )</b>. Alles, was im Exponenten oder im Zähler/Nenner mehrere Zeichen hat, kommt in <b>Klammern</b>. Das Malzeichen darfst du weglassen (2x, 3(x+1)). Unter jedem Feld siehst du eine <b>Vorschau</b> – so erkennst du Tippfehler sofort. Jede gleichwertige Form zählt, du musst nicht vereinfachen.</p>
+<div class="tw"><table><tr><th>Du tippst</th><th>Du siehst</th><th>Bedeutung</th></tr>${tips.map(t=>`<tr><td><code>${t[0]}</code></td><td>${M(t[0].split(' ')[0])}</td><td>${t[1]}</td></tr>`).join('')}</table></div>
+<div class="f"><span>Probier es aus:</span><input class="in" id="try" autocomplete="off" spellcheck="false" placeholder="z. B. 3/(2x^2)" aria-label="Probierfeld"></div><div class="pv"></div></div>
+<div class="pn on" id="a"><h2>Übung Ableitungsregeln</h2><div class="bulb"><b>💡 Wiederholung</b>${T("{{f(x)=x^n}} ⇒ {{f'(x)=n·x^(n-1)}} (Potenzregel) · {{f(x)=c·x^n}} ⇒ {{f'(x)=c·n·x^(n-1)}} (Faktorregel) · Summen Glied für Glied ableiten · Konstanten fallen weg.")}<br>${T("Umschreiben hilft: {{1/x=x^-1}}, {{3/x^2=3x^-2}}, {{sqrt(x)=x^(1/2)}}, {{1/sqrt(x)=x^(-1/2)}}. Merke: {{f(x)=1/x}} ⇒ {{f'(x)=-1/x^2}} und {{f(x)=sqrt(x)}} ⇒ {{f'(x)=1/(2sqrt(x))}}.")}</div>${a}</div>
+<div class="pn" id="t">${t2}</div><div class="pn" id="c"><h2>Check-out</h2>${c}</div>
+<p class="gl">Dein Fortschritt wird in diesem Browser gespeichert. Die eingeblendeten Lösungen zeigen einen möglichen Weg.</p>`;
+tg(...window.EXP);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t));scrollTo(0,0)});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('in')||!t.nextElementSibling&&!t.parentNode.nextElementSibling)return;const v=t.value.replace(/^~/,''),p=t.id=='try'?t.parentNode.nextElementSibling:t.parentNode.nextElementSibling;try{p.innerHTML=v.trim()?M(v):''}catch(x){p.innerHTML=''}t.classList.remove('ok','bad')});
+prog();sc();
+</script></body></html>
